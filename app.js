@@ -66,7 +66,7 @@
   function render(){setFields();renderStatus();renderStep();renderResult();renderHistory();}
   function scrollTo(id){try{const manual=$('manual-workflow');if(manual?.contains($(id)))manual.open=true;$(id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}catch{}}
   async function choose(id){await flush();const found=records.find(x=>x.id===id);if(!found)return;session=structuredClone(found);activeStep=Math.min(session.current,2);showResult=M.status(session)==='done';outputError='';remember();render();$('manual-workflow').open=true;$('history-drawer').close();scrollTo('manual-workflow');}
-  async function newApplication(){await flush();session=M.create();activeStep=0;showResult=false;outputError='';render();$('save-state').textContent='Noch kein Entwurf';$('history-drawer').close();scrollTo('job-heading');$('job').focus();}
+  async function newApplication(){await flush();session=M.create();try{localStorage.removeItem('bf-mobile-current');}catch{}activeStep=0;showResult=false;outputError='';render();$('save-state').textContent='Noch kein Entwurf';$('history-drawer').close();scrollTo('job-heading');$('job').focus();}
   async function copy(text,field){
     if(navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(text);return;}catch{}}
     const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.top='0';t.style.opacity='0';document.body.append(t);t.focus();t.select();let ok=false;try{ok=document.execCommand('copy');}catch{}t.remove();
@@ -76,6 +76,7 @@
   const filename=()=>session.result?.folderSlug||M.label(session).replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,70)||'Bewerbung';
   const on=(id,fn)=>$(id).addEventListener('click',async e=>{try{await fn(e);}catch(err){toast(err.message||String(err));}});
   on('menu-button',()=>{$('history-drawer').showModal();$('mobile-search').value=query;});on('close-menu',()=>$('history-drawer').close());
+  on('job-history',()=>{$('history-drawer').showModal();$('mobile-search').value=query;});
   on('home-help',()=>$('help-dialog').showModal());on('close-help',()=>$('help-dialog').close());
   for(const id of ['desktop-search','mobile-search'])$(id).addEventListener('input',e=>{query=e.target.value.toLocaleLowerCase('de');renderHistory();});
   $('show-archived').addEventListener('change',e=>{archived=e.target.checked;renderHistory();});
